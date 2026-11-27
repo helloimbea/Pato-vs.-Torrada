@@ -111,3 +111,21 @@ def test_game_clock_stops_while_paused():
     clock.resume()
     real.now = 9500
     assert clock() == 1500
+
+
+def test_time_away_is_easy_to_read():
+    from duck_vs_toast.game import time_text
+
+    assert time_text(45 * 60) == '45 min'
+    assert time_text(3 * 3600 + 20 * 60) == '3 h 20 min'
+    assert time_text(667 * 3600 + 15 * 60) == '27 days 19 h'
+    assert time_text(24 * 3600) == '1 day'
+
+
+def test_welcome_back_says_when_the_ducks_hit_their_limit():
+    from duck_vs_toast.game import overlay_lines
+
+    long_break = overlay_lines('start', away=667 * 3600, earned=1000)
+    assert any(f'{config.OFFLINE_LIMIT_HOURS} h (their limit)' in line for line in long_break)
+    short_break = overlay_lines('start', away=2 * 3600, earned=1000)
+    assert not any('limit' in line for line in short_break)

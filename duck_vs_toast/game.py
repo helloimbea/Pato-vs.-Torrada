@@ -57,10 +57,25 @@ def overlay_lines(screen_name, away=0, earned=0):
         return [t('victory'), '', t('toasts_are_back'), '', t('keep_playing')]
     lines = [t('title'), '', t('click_to_play')]
     if earned:
-        hours, minutes = divmod(round(away / 60), 60)
-        time_away = ' '.join(part for part in (hours and f'{hours} h', minutes and f'{minutes} min') if part)
-        lines[1:1] = ['', t('welcome_back', time=time_away), t('ducks_earned', amount=format_number(earned))]
+        lines[1:1] = ['', t('welcome_back', time=time_text(away))]
+        if away > config.OFFLINE_LIMIT_HOURS * 3600:  # the ducks only work for so long
+            lines.insert(3, t('ducks_earned_limit', hours=config.OFFLINE_LIMIT_HOURS,
+                              amount=format_number(earned)))
+        else:
+            lines.insert(3, t('ducks_earned', amount=format_number(earned)))
     return lines
+
+
+def time_text(seconds):
+    """How long, in words: "45 min", "3 h 20 min", "27 days 19 h" (the biggest two units)."""
+    minutes = round(seconds / 60)
+    days, minutes = divmod(minutes, 24 * 60)
+    hours, minutes = divmod(minutes, 60)
+    if days:
+        parts = [t('days', count=days) if days > 1 else t('one_day'), hours and f'{hours} h']
+    else:
+        parts = [hours and f'{hours} h', minutes and f'{minutes} min']
+    return ' '.join(part for part in parts if part) or '1 min'
 
 
 def save_game(state):
